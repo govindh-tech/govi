@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>JARVIS AI Assistant</title>
+
+<style>
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+background:#050b18;
+color:#00e5ff;
+font-family:Arial;
+text-align:center;
+}
+
+h1{
+letter-spacing:8px;
+margin-top:40px;
+}
+
+.status{
+color:#88aaff;
+font-size:14px;
+}
+
+.circle{
+width:170px;
+height:170px;
+border:4px solid #00e5ff;
+border-radius:50%;
+margin:40px auto;
+display:flex;
+align-items:center;
+justify-content:center;
+box-shadow:0 0 35px #006cff;
+cursor:pointer;
+}
+
+.circle.active{
+animation:pulse 1s infinite;
+}
+
+@keyframes pulse{
+50%{
+transform:scale(1.15);
+box-shadow:0 0 70px #00e5ff;
+}
+}
+
+#chat{
+width:90%;
+max-width:500px;
+height:180px;
+overflow:auto;
+margin:20px auto;
+padding:15px;
+background:#101d35;
+border-radius:15px;
+text-align:left;
+}
+
+button{
+padding:12px 25px;
+background:#00cce5;
+color:black;
+border:none;
+border-radius:20px;
+font-size:16px;
+cursor:pointer;
+}
+
+input{
+padding:12px;
+border-radius:10px;
+border:none;
+background:#101d35;
+color:white;
+width:65%;
+}
+</style>
+</head>
+
+<body>
+
+<h1>JARVIS</h1>
+<p class="status" id="status">System Online</p>
+
+<div class="circle" id="mic" onclick="listen()">
+🎙️
+</div>
+
+<p>Tap microphone to speak</p>
+
+<div id="chat"></div>
+
+<input id="command" placeholder="Type a command">
+
+<button onclick="send()">Send</button>
+
+<script>
+
+let chat=document.getElementById("chat");
+let statusText=document.getElementById("status");
+let mic=document.getElementById("mic");
+
+function addMessage(name,message){
+let p=document.createElement("p");
+p.textContent=name+": "+message;
+chat.appendChild(p);
+chat.scrollTop=chat.scrollHeight;
+}
+
+function speak(message){
+addMessage("JARVIS",message);
+
+let speech=new SpeechSynthesisUtterance(message);
+speech.lang="en-IN";
+speech.rate=0.9;
+
+window.speechSynthesis.cancel();
+window.speechSynthesis.speak(speech);
+}
+
+function listen(){
+
+let SpeechRecognition=
+window.SpeechRecognition ||
+window.webkitSpeechRecognition;
+
+if(!SpeechRecognition){
+speak("Voice recognition is not supported.");
+return;
+}
+
+let recognition=new SpeechRecognition();
+
+recognition.lang="en-IN";
+
+mic.classList.add("active");
+statusText.textContent="Listening...";
+
+recognition.start();
+
+recognition.onresult=function(event){
+let command=event.results[0][0].transcript;
+processCommand(command);
+};
+
+recognition.onerror=function(){
+statusText.textContent="Please try again";
+};
+
+recognition.onend=function(){
+mic.classList.remove("active");
+statusText.textContent="System Online";
+};
+
+}
+
+function send(){
+let input=document.getElementById("command");
+processCommand(input.value);
+input.value="";
+}
+
+function processCommand(text){
+
+if(!text)return;
+
+addMessage("YOU",text);
+
+let cmd=text.toLowerCase();
+
+if(cmd.includes("hello") ||
+cmd.includes("hey jarvis")){
+speak("Hello! How can I help you?");
+}
+
+else if(cmd.includes("time")){
+speak("The current time is "+
+new Date().toLocaleTimeString());
+}
+
+else if(cmd.includes("date")){
+speak("Today is "+
+new Date().toDateString());
+}
+
+else if(cmd.includes("open youtube")){
+speak("Opening YouTube");
+window.open("https://youtube.com","_blank");
+}
+
+else if(cmd.includes("open google")){
+speak("Opening Google");
+window.open("https://google.com","_blank");
+}
+
+else if(cmd.includes("open github")){
+speak("Opening GitHub");
+window.open("https://github.com","_blank");
+}
+
+else if(cmd.startsWith("search")){
+let query=cmd.replace("search","").trim();
+speak("Searching for "+query);
+window.open(
+"https://www.google.com/search?q="+
+encodeURIComponent(query),"_blank");
+}
+
+else if(cmd.includes("who are you")){
+speak("I am Jarvis, your personal assistant.");
+}
+
+else if(cmd.includes("thank you")){
+speak("You are welcome.");
+}
+
+else{
+speak("Sorry, I don't know that command yet.");
+}
+
+}
+
+</script>
+
+</body>
+</html>
